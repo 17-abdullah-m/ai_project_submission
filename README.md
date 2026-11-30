@@ -1,5 +1,7 @@
 Project Title: AI Email Assistant, Automated Outreach System & Client Portal SaaS
 
+[Campus Helpdesk live demo](https://17-abdullah-m-ai-project-submission-campus-helpdeskui-5grsg9.streamlit.app/) · [Setup and demo guide](campus_helpdesk/README.md)
+
 Overview:
 This submission brings together three complementary solutions: a modular Python AI email assistant, an n8n-powered outreach automation workflow, and a client portal SaaS web application. Together, they cover context-aware email creation, automated outreach, and a web-based client portal experience.
 
