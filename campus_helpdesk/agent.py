@@ -120,8 +120,23 @@ async def respond(messages: list[dict]) -> dict:
             try:
                 answer = await model_reply(client, messages, trace, api_key)
                 return {"answer": answer, "mode": "model", "trace": trace}
+            except httpx.HTTPStatusError as error:
+                response = error.response
+                try:
+                    provider_code = response.json()["error"]["code"]
+                except (ValueError, KeyError, TypeError):
+                    provider_code = None
+                known_codes = (
+                    "invalid_api_key", "insufficient_quota", "rate_limit_exceeded",
+                    "model_not_found", "invalid_request_error", "unsupported_country_region_territory",
+                )
+                LOG.warning(
+                    "Model unavailable (HTTP %d, code=%s). Using the handbook.",
+                    response.status_code,
+                    provider_code if provider_code in known_codes else "unknown",
+                )
             except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as error:
                 LOG.warning("Model unavailable (%s). Using the handbook.", type(error).__name__)
-                trace.clear()
+            trace.clear()
         answer = await demo_reply(client, messages, trace)
         return {"answer": answer, "mode": "demo", "trace": trace}
