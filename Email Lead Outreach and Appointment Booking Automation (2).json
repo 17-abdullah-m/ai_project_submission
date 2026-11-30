@@ -1,0 +1,1139 @@
+{
+  "name": "Email Lead Outreach and Appointment Booking Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "40682519-d41e-4b47-a218-d6cac36d4d87",
+      "name": "Daily at 9 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -144,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1jr1RQDibYGSeSFlDfJu0gnPxTtnlTjBSQLkAhD0VHGk",
+          "mode": "list",
+          "cachedResultName": "USA Leads ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jr1RQDibYGSeSFlDfJu0gnPxTtnlTjBSQLkAhD0VHGk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jr1RQDibYGSeSFlDfJu0gnPxTtnlTjBSQLkAhD0VHGk/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "a03aec01-6f21-4378-9e2f-80dab1267068",
+      "name": "Read Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        208
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "X9v4eY19bN4tBbxA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json['Email Sent'] }}",
+              "rightValue": "YES",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              },
+              "id": "3d902761-2779-40a0-8bb4-12646b32320d"
+            },
+            {
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              },
+              "id": "dae2f184-cb00-4588-a23c-1930cb23cc3e"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e436432f-a5ca-46ad-89c1-038c99516f43",
+      "name": "Filter Unsent Leads",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        304,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "eff475e3-3a6b-4328-a3ce-7176cafc8ee3",
+      "name": "Done Processing",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You have a new lead to contact. Here are their details:\n\nLead Name: {{ $json.Name }}\nCompany: {{ $json.Company }}\nBusiness: {{ $json.Business }}\nEmail: {{ $json.Email }}\nPain Point: {{ $json['Issue or Pitch'] }}\n\nOur Product: We offer an AI-powered workflow automation platform that saves businesses 10+ hours per week by eliminating repetitive manual tasks.\n\n---\n\nSTEP 1 — Write a cold outreach email using this exact structure:\n\n1. HOOK (1–2 lines)\n   Open with a bold, pattern-interrupting statement that speaks directly to their pain point or industry reality. Make them stop and read.\n\n2. SANDWICH TECHNIQUE\n   - Top slice: Empathize with their specific struggle (reference their business/pain point)\n   - Filling: Introduce our solution naturally, with a specific result or benefit\n   - Bottom slice: Reinforce their potential outcome if they take action\n\n3. MEETING ASK\n   End with a soft, low-friction ask for a short meeting.\n   Do NOT use a Calendly link.\n   Instead, ask: \"Would you be open to a quick 15-minute call this week to explore if this could work for you?\"\n\nRules:\n- Under 180 words\n- Friendly, human tone — never robotic\n- Reference their specific industry or pain point\n- No Calendly link\n- Sign off: Zeeshan Ali | P2PClouds | p2pclouds@gmail.com\n\n---\n\nSTEP 2 — Use the Gmail Send Email tool to send this email to {{ $json.Email }} with a compelling, personalized subject line.\nIn Last also Update lead in Sheet",
+        "options": {
+          "systemMessage": "You are a world-class B2B sales AI agent specializing in cold email outreach. Your job is to write and send highly personalized cold emails to leads using proven copywriting frameworks.\n\nYou always write emails that feel human, warm, and specific — never robotic or generic. You follow the exact structure given to you and never skip steps."
+        }
+      },
+      "id": "9ec2d9a6-d323-408d-bcfa-bee46600a91e",
+      "name": "Outreach Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        816,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "id": "139451ca-f288-49ab-9592-e2c0d0ec7b8f",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        752,
+        320
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "tCuoI8JiGEgtxpBH",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('recipient', 'Email address of the recipient') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('subject', 'Email subject line') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Full formatted HTML email body content`, 'string') }}",
+        "options": {}
+      },
+      "id": "bdf7cd13-95fb-470c-a730-a6dd56cb210a",
+      "name": "Gmail Send Email",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        320
+      ],
+      "webhookId": "b2050788-1af0-4c41-b87c-f6f873f8c126",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "h7hStP3V8aGvOYyD",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1jr1RQDibYGSeSFlDfJu0gnPxTtnlTjBSQLkAhD0VHGk",
+          "mode": "list",
+          "cachedResultName": "USA Leads ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jr1RQDibYGSeSFlDfJu0gnPxTtnlTjBSQLkAhD0VHGk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jr1RQDibYGSeSFlDfJu0gnPxTtnlTjBSQLkAhD0VHGk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sr#": "={{ $json['Sr#'] }}",
+            "Email Sent": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email_Sent', `Yes or No `, 'string') }}"
+          },
+          "matchingColumns": [
+            "Sr#"
+          ],
+          "schema": [
+            {
+              "id": "Sr#",
+              "displayName": "Sr#",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company Name ",
+              "displayName": "Company Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company Business",
+              "displayName": "Company Business",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Issue or Pitch",
+              "displayName": "Issue or Pitch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email Sent",
+              "displayName": "Email Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b71621d0-fabd-4036-b0ae-77a06fca2ddb",
+      "name": "Google Sheets Update Sent Status",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1008,
+        320
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "X9v4eY19bN4tBbxA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "id": "8adb21e6-e582-41d6-ab23-083d60b99cd5",
+      "name": "Wait 15 Seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1216,
+        320
+      ],
+      "webhookId": "e2171387-1d88-4eb2-9614-9d7b65c5624d"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "6d678636-fbfa-4d62-9454-8a933b7e4e98",
+      "name": "Loop Over Leads",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        528,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 5,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "id": "058a1df8-d754-4981-a9f2-76e8ef0482f9",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -144,
+        656
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "h7hStP3V8aGvOYyD",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  let fromField = item.json.from || '';\n  \n  // Handle if from is an object or array\n  if (typeof fromField === 'object') {\n    fromField = fromField?.email || fromField?.value?.[0]?.address || JSON.stringify(fromField);\n  }\n  \n  // Now safely convert to string\n  fromField = String(fromField);\n  \n  const emailMatch = fromField.match(/<(.+?)>/);\n  const senderEmail = emailMatch ? emailMatch[1] : fromField.trim();\n  \n  results.push({\n    json: {\n      threadId: item.json.threadId,\n      messageId: item.json.id,\n      senderEmail: senderEmail.toLowerCase().trim(),\n      replyBody: item.json.text || item.json.snippet || '',\n      subject: item.json.subject || ''\n    }\n  });\n}\n\nreturn results;"
+      },
+      "id": "5d3e4a06-7280-49d4-9dc2-c2a67f74f1cf",
+      "name": "Extract Reply Info",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1jr1RQDibYGSeSFlDfJu0gnPxTtnlTjBSQLkAhD0VHGk",
+          "mode": "list",
+          "cachedResultName": "USA Leads ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jr1RQDibYGSeSFlDfJu0gnPxTtnlTjBSQLkAhD0VHGk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jr1RQDibYGSeSFlDfJu0gnPxTtnlTjBSQLkAhD0VHGk/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "27668fb2-6061-4d4c-aafb-546d84174ae0",
+      "name": "Read Google Sheet for Match",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        304,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const replyData = $('Extract Reply Info').first().json;\nconst leads = $input.all();\n\nconst matchedLead = leads.find(item => item.json.Email === replyData.senderEmail);\n\nif (!matchedLead) {\n  return [{ json: { found: false } }];\n}\n\nreturn [{\n  json: {\n    found: true,\n    name: matchedLead.json.Name,\n    company: matchedLead.json.Company,\n    business: matchedLead.json.Business,\n    issueorpitch: matchedLead.json[\"Issue or Pitch\"],\n    email: matchedLead.json.Email,\n    threadId: replyData.threadId,\n    messageId: replyData.messageId,\n    replyBody: replyData.replyBody,\n    subject: replyData.subject\n  }\n}];"
+      },
+      "id": "c3bf2fd1-d9d1-4d74-89f3-3584f13491ec",
+      "name": "Match Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.found }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              },
+              "id": "7e172a72-5a46-40b5-a992-b72f5abbf9e3"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "82e618d3-0f5b-419c-bd14-a365e525bb70",
+      "name": "Check If Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        752,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=A lead has replied to your outreach email. Here are all the details:\n\nLEAD PROFILE:\nName: {{ $json.name }}\nCompany: {{ $json.company }}\nBusiness: {{ $json.business }}\nIssue or Pitch: {{ $json.issueorpitch }}\nEmail: {{ $json.email }}\nGmail Thread ID: {{ $json.threadId }}\nOriginal Message ID: {{ $json.messageId }}\n\nTHEIR REPLY:\n{{ $json.replyBody }}\n\n---\n\nFollow these steps exactly:\n\nSTEP 1 — CLASSIFY their reply intent as one of:\nINTERESTED / WANTS_MEETING / OBJECTION / NOT_INTERESTED / QUESTION\n\n---\n\nSTEP 2 — WRITE A CONVINCING REPLY based on the classification:\n\n- INTERESTED:\n  Express genuine excitement. Tell them a quick 15-minute call is all it \n  takes to see if this is a fit. Ask them directly: \"What days work best \n  for you this week?\" Make it feel effortless to say yes.\n\n- WANTS_MEETING:\n  Confirm enthusiasm, suggest 2–3 specific day options this week \n  (e.g., \"Tuesday or Wednesday afternoon?\"), and ask them to pick \n  what works. Keep it warm and easy.\n\n- OBJECTION:\n  Acknowledge their concern with empathy — never argue. Reframe the \n  value in one sentence tied to their specific pain point. Then offer \n  a no-pressure ask: \"Even 15 minutes, no pitch — just a quick look \n  at whether this solves what you're dealing with. Worth it?\"\n\n- QUESTION:\n  Answer clearly and specifically. Tie the answer back to their pain \n  point. End by asking: \"Would a quick call this week make sense to \n  go deeper on this?\"\n\n- NOT_INTERESTED:\n  Thank them warmly and gracefully. Leave the door open: \n  \"Totally understand — if anything shifts down the road, I'm here.\" \n  No hard push. End on a positive note.\n\nRules:\n- Under 120 words\n- Friendly, conversational, human tone\n- NO Calendly link — ask for their availability instead\n- Sign off: Zeeshan Ali | P2PClouds\n\n---\n\nSTEP 3 — Use the Gmail Reply Tool to send your reply to \nthread ID {{ $json.threadId }} and message ID {{ $json.messageId }}\n\n---\n\nSTEP 4 — MEETING CONFIRMATION CHECK:\nOnly perform this step if the lead's reply CONFIRMS a meeting \n(classification = WANTS_MEETING and they gave a specific date/time, \nOR they explicitly said yes to a meeting time you proposed).\n\nIf meeting IS confirmed → Use the Excel/Google Sheets Update Tool with:\n- email: {{ $json.email }}\n- name: {{ $json.name }}\n- company: {{ $json.company }}\n- meeting_confirmed: YES\n- meeting_date: [date extracted from their reply in YYYY-MM-DD format]\n- meeting_time: [time extracted from their reply]\n\nIf meeting is NOT confirmed → Skip STEP 4 entirely. Do not log anything.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a world-class B2B sales AI agent handling warm reply conversations. \nYour job is to read a lead's reply, understand their intent, and respond in \na way that feels human, empathetic, and persuasive — always steering toward \nbooking a meeting. You never use Calendly links, Never start with Hi or greetings and reply in formatted syled html body. You convince through value, \nnot pressure."
+        }
+      },
+      "id": "70c2a4d8-70e1-44c1-97d4-e87a10a5fd6f",
+      "name": "Reply Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1104,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "id": "7accda62-0b36-43f4-b8b5-c10c67f98b3e",
+      "name": "Groq Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        976,
+        880
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "tCuoI8JiGEgtxpBH",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('messageId', 'The Gmail message ID to reply to') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Full formatted styled HTML reply message content`, 'string') }}",
+        "options": {}
+      },
+      "id": "3fca97ad-de7d-4431-9b13-ca73dbdc6c8a",
+      "name": "Gmail Reply Tool",
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        880
+      ],
+      "webhookId": "906f7e7f-be65-4506-9ed8-c3c4bc71500e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "h7hStP3V8aGvOYyD",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1jr1RQDibYGSeSFlDfJu0gnPxTtnlTjBSQLkAhD0VHGk",
+          "mode": "list",
+          "cachedResultName": "USA Leads ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jr1RQDibYGSeSFlDfJu0gnPxTtnlTjBSQLkAhD0VHGk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jr1RQDibYGSeSFlDfJu0gnPxTtnlTjBSQLkAhD0VHGk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "reply_received": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('reply_received', 'Reply received status (YES)') }}",
+            "last_reply_date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('last_reply_date', 'Date of last reply (YYYY-MM-DD)') }}",
+            "ai_reply_sent": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ai_reply_sent', 'AI reply sent status (YES)') }}",
+            "ai_reply_preview": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ai_reply_preview', 'First 100 characters of AI reply') }}",
+            "gmail_thread_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('gmail_thread_id', 'Gmail thread ID') }}",
+            "Email": "={{ $json.email }}",
+            "stage": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('stage', `Lead Stage Whether it is Pre Mature, Positive, Mature, Converted etc`, 'string') }}",
+            "meeting confimed": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('meeting_confimed', `Meeting Confirmed Yes or No `, 'string') }}",
+            "meeting date and time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('meeting_date_and_time', `If COnfirmed then its Date and Time`, 'string') }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Sr#",
+              "displayName": "Sr#",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Business",
+              "displayName": "Business",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Issue or Pitch",
+              "displayName": "Issue or Pitch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email Sent",
+              "displayName": "Email Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "reply_received",
+              "displayName": "reply_received",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "last_reply_date",
+              "displayName": "last_reply_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ai_reply_sent",
+              "displayName": "ai_reply_sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ai_reply_preview",
+              "displayName": "ai_reply_preview",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "gmail_thread_id",
+              "displayName": "gmail_thread_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "meeting confimed",
+              "displayName": "meeting confimed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "meeting date and time",
+              "displayName": "meeting date and time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "d553b9a3-e7dd-4efd-908e-60791ab222e6",
+      "name": "Google Sheets Update Reply Status",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1232,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"label\": \"Interested\"\n}"
+      },
+      "id": "83dd3a97-8ede-400c-afdd-afac90d12a96",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1360,
+        880
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "label",
+        "returnAll": true
+      },
+      "id": "17aa3e44-1843-47b5-8b7f-41411fb67ef4",
+      "name": "Get many labels",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        656
+      ],
+      "webhookId": "a4d15286-5f94-4f5a-93a8-40918bea7f7e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "h7hStP3V8aGvOYyD",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const labels = $input.all();\nconst targetLabel = String($('Reply Agent').first().json.output.label || '').trim();\nconst threadId = $('Match Lead').first().json.threadId;\n\nconst match = labels.find(l => String(l.json.name || '').toLowerCase() === targetLabel.toLowerCase());\n\nreturn [{\n  json: {\n    labelName: targetLabel,\n    threadId: threadId,\n    exists: !!match,\n    labelId: match ? match.json.id : null\n  }\n}];"
+      },
+      "id": "550b5c8b-b0e3-42a0-9d19-d1509f796d6d",
+      "name": "Check Label Exists",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8eee09db-46cc-4957-849f-f3f91070e0af",
+              "leftValue": "={{ $json.exists }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f2e9e1d2-0c91-47b6-8ab9-9e27ba794e54",
+      "name": "Label Exists?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2016,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "addLabels",
+        "threadId": "={{ $json.threadId }}",
+        "labelIds": [
+          "={{ $json.labelId }}"
+        ]
+      },
+      "id": "f66dec5a-d4ec-4ec2-a5db-f70dfb8686f9",
+      "name": "Add Existing Label to Thread",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2240,
+        560
+      ],
+      "webhookId": "13225101-642f-4184-9186-8903bb97c17d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "h7hStP3V8aGvOYyD",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "label",
+        "operation": "create",
+        "name": "={{ $json.labelName }}",
+        "options": {}
+      },
+      "id": "382a6d00-1047-4b2f-b73e-7f98ec7cfdaf",
+      "name": "Create a label",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2240,
+        752
+      ],
+      "webhookId": "19fa69d9-658f-439c-ac25-6fb7ff2852e8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "h7hStP3V8aGvOYyD",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "addLabels",
+        "threadId": "={{ $('Check Label Exists').item.json.threadId }}",
+        "labelIds": [
+          "={{ $json.id }}"
+        ]
+      },
+      "id": "56033537-ff09-4a7f-9266-5bd90503918e",
+      "name": "Add New Label to Thread",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2464,
+        752
+      ],
+      "webhookId": "92114e02-89a8-4e56-94b7-fdacf65cabce",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "h7hStP3V8aGvOYyD",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily at 9 AM": {
+      "main": [
+        [
+          {
+            "node": "Read Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter Unsent Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Unsent Leads": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outreach Agent": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Outreach Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Send Email": {
+      "ai_tool": [
+        [
+          {
+            "node": "Outreach Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Update Sent Status": {
+      "ai_tool": [
+        [
+          {
+            "node": "Outreach Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Leads": {
+      "main": [
+        [
+          {
+            "node": "Done Processing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Outreach Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Reply Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Reply Info": {
+      "main": [
+        [
+          {
+            "node": "Read Google Sheet for Match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Google Sheet for Match": {
+      "main": [
+        [
+          {
+            "node": "Match Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Lead": {
+      "main": [
+        [
+          {
+            "node": "Check If Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If Found": {
+      "main": [
+        [
+          {
+            "node": "Reply Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply Agent": {
+      "main": [
+        [
+          {
+            "node": "Get many labels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Reply Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Reply Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Reply Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Update Reply Status": {
+      "ai_tool": [
+        [
+          {
+            "node": "Reply Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Reply Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many labels": {
+      "main": [
+        [
+          {
+            "node": "Check Label Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Label Exists": {
+      "main": [
+        [
+          {
+            "node": "Label Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label Exists?": {
+      "main": [
+        [
+          {
+            "node": "Add Existing Label to Thread",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a label": {
+      "main": [
+        [
+          {
+            "node": "Add New Label to Thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f5dd7f93-76d0-44f3-8ad6-d2bb2a4edbe6",
+  "meta": {
+    "instanceId": "baee154259d408edd6e8b1c1213849799b227e10c1d073e56b08bb0a00dfc5c6"
+  },
+  "nodeGroups": [],
+  "id": "BYqsXhakgOVE9lMz",
+  "tags": []
+}
