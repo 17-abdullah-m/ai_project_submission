@@ -1,6 +1,6 @@
 # Campus Helpdesk
 
-[Open the live Streamlit demo](https://17-abdullah-m-ai-project-submission-campus-helpdeskui-5grsg9.streamlit.app/)
+[Campus Helpdesk Chatbot (Live on Streamlit)](https://17-abdullah-m-ai-project-submission-campus-helpdeskui-5grsg9.streamlit.app/)
 
 A student support chatbot backed by a fictional campus handbook. Students can ask about library hours, funding, Wi-Fi, transcripts, advising, and careers. Answers show handbook references and the FastMCP calls that produced them.
 
