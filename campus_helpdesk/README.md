@@ -30,6 +30,18 @@ On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Open http://l
 
 The demo uses keyword routing and real MCP calls without a model credential. For model-driven tool selection and multilingual replies, set `OPENAI_API_KEY` in your environment or Render service settings. Optionally set `OPENAI_MODEL` or `OPENAI_BASE_URL` for an OpenAI-compatible endpoint. Responses identify the mode used. The app falls back to handbook demo mode if the model request fails. Model mode sends recent chat turns to the configured model provider. Chat history lives in the browser session's Streamlit state.
 
+## Streamlit Community Cloud
+
+In Community Cloud, create an app from this GitHub repository and select the
+`main` branch and `campus_helpdesk/ui.py` as the entrypoint. Use Python 3.12
+in Advanced settings. Community Cloud installs the adjacent `requirements.txt`.
+
+The UI sends requests through the same FastAPI route in process and shows the
+same FastMCP activity. The public URL serves the Streamlit UI. To explore the
+FastAPI Swagger documentation, use the local launch instructions above.
+The handbook demo works with no secrets. To enable model mode, add
+`OPENAI_API_KEY` as a top-level Streamlit secret.
+
 ## Render
 
 Create a Python Web Service from the repository. Use these commands from its root.

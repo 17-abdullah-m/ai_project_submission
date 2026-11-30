@@ -1,17 +1,37 @@
 """Streamlit chat interface for Campus Helpdesk."""
 
+import asyncio
 import os
 
 import httpx
 import streamlit as st
 
-API = os.getenv("CAMPUS_API_URL", "http://127.0.0.1:8000")
+API = os.getenv("CAMPUS_API_URL")
 EXAMPLES = (
     "When does the library close?",
     "How do I apply for financial aid?",
     "How do I connect to campus Wi-Fi?",
 )
 MODE = {"demo": "Handbook demo", "model": "LLM + campus tools"}
+
+async def request_chat(messages):
+    if API:
+        async with httpx.AsyncClient(base_url=API, timeout=40) as client:
+            response = await client.post("/chat", json={"messages": messages})
+    else:
+        from api import app
+
+        # Community Cloud starts only the Streamlit script. Route through the
+        # same FastAPI app in process without opening a second port.
+        async with asyncio.timeout(40):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app),
+                base_url="http://campus-helpdesk.internal",
+            ) as client:
+                response = await client.post("/chat", json={"messages": messages})
+    response.raise_for_status()
+    return response.json()
+
 
 st.set_page_config(page_title="Campus Helpdesk", page_icon="🎓")
 st.session_state.setdefault("messages", [])
@@ -57,10 +77,8 @@ if question:
     ]
     try:
         with st.spinner("Checking campus resources…"):
-            response = httpx.post(f"{API}/chat", json={"messages": [*history, user_message]}, timeout=40)
-            response.raise_for_status()
-            result = response.json()
-    except (httpx.HTTPError, ValueError):
+            result = asyncio.run(request_chat([*history, user_message]))
+    except (httpx.HTTPError, TimeoutError, ValueError):
         st.error("The helpdesk did not respond. Please try your question again in a moment.")
     else:
         reply = {"role": "assistant", "content": result["answer"], "mode": result["mode"], "trace": result["trace"]}
