@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+from pathlib import Path
 
 import httpx
 import streamlit as st
@@ -35,23 +36,31 @@ async def request_chat(messages):
 
 st.set_page_config(page_title="Campus Helpdesk", page_icon="🎓")
 st.session_state.setdefault("messages", [])
+stylesheet = Path(__file__).with_name("interface.css").read_text(encoding="utf-8")
+st.html(f"<style>{stylesheet}</style>")
 
 with st.sidebar:
-    st.header("Campus Helpdesk")
-    st.caption("A student support demo using a fictional campus handbook.")
+    st.header("Conversation")
+    st.caption("Demo data from a fictional campus handbook.")
     if st.button("New conversation", use_container_width=True):
         st.session_state.messages = []
         st.rerun()
     show_tools = st.toggle("Show tool activity", value=True)
 
-st.title("Campus Helpdesk")
-st.write("Find answers about library hours, financial aid, Wi-Fi, and student services.")
+st.html("""
+<header class="campus-hero">
+    <h1>Campus Helpdesk</h1>
+    <p>Find library hours, financial aid guidance, Wi-Fi help, and other student services.</p>
+</header>
+""")
 selected = None
 if not st.session_state.messages:
-    st.caption("Try a question to get started")
-    for example in EXAMPLES:
-        if st.button(example, key=example):
-            selected = example
+    with st.container(key="starter_questions"):
+        st.subheader("Try a question")
+        for column, example in zip(st.columns(len(EXAMPLES)), EXAMPLES):
+            if column.button(example, key=example, width="stretch"):
+                selected = example
+
 
 def display_message(message):
     with st.chat_message(message["role"]):
