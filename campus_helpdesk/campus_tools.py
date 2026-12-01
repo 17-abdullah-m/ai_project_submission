@@ -10,38 +10,51 @@ GUIDES = (
     {
         "title": "Library",
         "id": "LIB-01",
-        "keywords": "library kitab book books timing hours closing study printing",
-        "answer": "The library opens Monday–Friday, 8 am–8 pm, and Saturday, 10 am–4 pm. Bring your student ID to borrow books. The study rooms are on the second floor.",
+        "keywords": "library lrc kitab book books timing timings hours close closing study printing",
+        "answer": "UMT Lahore’s Learning Resource Center provides book collections, study space, and research resources. For current opening or closing hours, call the LRC at +92 42 3521 2801–10, extension 6110 or 3511.",
+        "source_url": "https://library.umt.edu.pk/About-LRC/Contact-Us.aspx",
     },
     {
-        "title": "Financial Aid",
+        "title": "Scholarships and Financial Aid",
         "id": "AID-01",
-        "keywords": "financial aid scholarship scholarships bursary fees fee funding payment paisay",
-        "answer": "Open Student Portal → Financial Aid → New Application. Prepare your enrollment letter and supporting financial documents. The aid office is in Student Services, room 104.",
+        "keywords": "financial aid scholarship scholarships bursary merit need funding paisay",
+        "answer": "UMT Admissions lists merit-based and need-based scholarships. Check the official scholarship page for the categories and eligibility that apply to your program and intake.",
+        "source_url": "https://admissions.umt.edu.pk/Scholarships.aspx",
     },
     {
-        "title": "IT Help Desk",
+        "title": "Admissions",
+        "id": "ADM-01",
+        "keywords": "admission admissions apply application applicant intake eligibility fees fee",
+        "answer": "Use the Apply Online link on UMT Admissions to submit an online application. The How to Apply page also explains in-person submission, including obtaining and submitting the admission form.",
+        "source_url": "https://admissions.umt.edu.pk/Admission-Criteria/How-to-Apply/Manual-Apply-Process.aspx",
+    },
+    {
+        "title": "IT and Student Portals",
         "id": "IT-01",
-        "keywords": "it password wifi wi fi network internet login account reset eduroam portal",
-        "answer": "For campus Wi-Fi, select Campus-Student and sign in with your student account. For a forgotten password, use the reset link on the portal sign-in page. The IT desk is in Technology Hall, room 012.",
+        "keywords": "password wifi wi fi network internet login account reset eduroam portal lms software it",
+        "answer": "UMT’s Student Resources page lists the Information Processing Center for IT and links to the Learning Management System and Participant Help Desk. Use the Information Processing Center link for campus network or account questions.",
+        "source_url": "https://www.umt.edu.pk/student-resources.aspx",
     },
     {
-        "title": "Student Records",
+        "title": "Transcripts and Academic Records",
         "id": "REG-01",
-        "keywords": "transcript registrar registration enrollment certificate record records course",
-        "answer": "Request a transcript in Student Portal → Student Records → Transcript Request. Demo turnaround is three working days. The registrar is in Administration, room 201.",
+        "keywords": "transcript transcripts registrar registration enrollment certificate record records grades grading result",
+        "answer": "UMT lists the Controller of Examinations for examinations, grading, and transcript issuance. The Registrar Office handles academic records and applications. Both offices are linked from Student Resources.",
+        "source_url": "https://www.umt.edu.pk/student-resources.aspx",
     },
     {
-        "title": "Academic Advising",
+        "title": "Academic and Career Counselling",
         "id": "ADV-01",
-        "keywords": "academic advisor adviser advisor appointment advising timetable guidance plan",
-        "answer": "Use Student Portal → Advising to request an appointment. Bring your draft timetable and questions about degree requirements. Walk-in hours are Tuesday and Thursday, 1–3 pm.",
+        "keywords": "academic advisor adviser appointment advising counselling counseling guidance career resume cv internship job interview",
+        "answer": "UMT’s Student Resources page links to Counselling Services for academic and career guidance and to the Participant Handbook for academic rules and policies.",
+        "source_url": "https://www.umt.edu.pk/student-resources.aspx",
     },
     {
-        "title": "Career Center",
-        "id": "CAR-01",
-        "keywords": "career resume cv internship internships job jobs interview",
-        "answer": "The Career Center offers CV reviews and interview practice. Open Student Portal → Careers to see workshops. Find the center in Student Services, room 110.",
+        "title": "Lahore Campus Contact",
+        "id": "CON-01",
+        "keywords": "location address contact phone telephone number lahore johar map directions",
+        "answer": "UMT Lahore is in C-II, Johar Town, Lahore. The university lists its central UAN as +92 42 111-868-868 and its telephone as +92 42 35212801–10.",
+        "source_url": "https://www.umt.edu.pk/contact-us.aspx",
     },
 )
 
@@ -56,14 +69,14 @@ def lookup_campus(query: str) -> dict:
     ]
     matches.sort(key=lambda match: match[0], reverse=True)
     return {"guides": [
-        {key: guide[key] for key in ("id", "title", "answer")}
+        {key: guide[key] for key in ("id", "title", "answer", "source_url")}
         for score, guide in matches[:3] if score
     ]}
 
 
 @mcp.tool
 def list_campus_topics() -> dict:
-    """List the topics covered by the sample campus handbook."""
+    """List the topics covered by the UMT Lahore reference guides."""
     return {"topics": [guide["title"] for guide in GUIDES]}
 
 

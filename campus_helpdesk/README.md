@@ -2,7 +2,7 @@
 
 [Campus Helpdesk Chatbot (Live on Streamlit)](https://17-abdullah-m-ai-project-submission-campus-helpdeskui-5grsg9.streamlit.app/)
 
-A student support chatbot backed by a fictional campus handbook. Students can ask about library hours, funding, Wi-Fi, transcripts, advising, and careers. Answers show handbook references and the FastMCP calls that produced them.
+A student support chatbot using public, official University of Management and Technology (UMT) Lahore sources. It covers library contacts, scholarships, admissions, IT, records, counselling, and campus contacts. Lookup replies include official UMT links and the FastMCP calls that produced them. This is an independent student project. The summaries are curated and do not scrape UMT pages at runtime.
 
 ```text
 Browser → Streamlit → FastAPI /chat → Python agent → FastMCP → Campus handbook
@@ -25,12 +25,12 @@ On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`. Open http://l
 
 ## Demo walkthrough
 
-1. Ask **When does the library close?** The reply should cite **LIB-01**.
+1. Ask **When does the library close?** The reply should cite **LIB-01** and point to the official LRC contact page for current hours.
 2. Expand **FastMCP tool activity** to inspect the actual lookup arguments and result.
-3. Ask **How do I apply for financial aid?** The reply should cite **AID-01**.
+3. Ask **What scholarships does UMT offer?** The reply should cite **AID-01**.
 4. Select **New conversation** to reset the session. Ask about an unsupported topic to see how the handbook handles missing information.
 
-The demo uses keyword routing and real MCP calls without a model credential. For model-driven tool selection and multilingual replies, set `OPENAI_API_KEY` in your environment or Render service settings. Optionally set `OPENAI_MODEL` or `OPENAI_BASE_URL` for an OpenAI-compatible endpoint. Responses identify the mode used. The app falls back to handbook demo mode if the model request fails. Model mode sends recent chat turns to the configured model provider. Chat history lives in the browser session's Streamlit state.
+The demo uses keyword routing over official UMT reference summaries and real MCP calls without a model credential. For model-driven tool selection and multilingual replies, set `OPENAI_API_KEY` in your environment or Render service settings. Optionally set `OPENAI_MODEL` or `OPENAI_BASE_URL` for an OpenAI-compatible endpoint. Responses identify the mode used. The app falls back to handbook demo mode if the model request fails. Model mode sends recent chat turns to the configured model provider. Chat history lives in the browser session's Streamlit state.
 
 ## Streamlit Community Cloud
 

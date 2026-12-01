@@ -57,9 +57,9 @@ async def demo_reply(client: Client, messages: list[dict], trace: list) -> str:
         if previous:
             data = await call_tool(client, "lookup_campus", {"query": previous + " " + question}, trace)
     if not data["guides"]:
-        return "I couldn't find that in the demo handbook. Try a question about library hours, financial aid, Wi-Fi, transcripts, advising, or careers."
+        return "I couldn't find that in the UMT Lahore guides. Try a question about library contacts, scholarships, admissions, Wi-Fi, or transcripts."
     return "\n\n".join(
-        f'**{guide["title"]}** · {guide["id"]}\n\n{guide["answer"]}'
+        f'**{guide["title"]}** · {guide["id"]}\n\n{guide["answer"]}\n\n[Official UMT source]({guide["source_url"]})'
         for guide in data["guides"]
     )
 
@@ -68,7 +68,7 @@ async def model_reply(client: Client, messages: list[dict], trace: list, api_key
     conversation = [
         {
             "role": "system",
-            "content": "You are Campus Helpdesk for a fictional university. Use a campus tool before answering campus questions. Cite guide IDs from tool results. Say when details are missing. Reply in the student's language when possible. Keep replies concise.",
+            "content": "You are Campus Helpdesk for UMT Lahore, an independent student project. Use a campus tool before answering campus questions. Cite guide IDs and official source URLs from tool results. Do not invent or infer current hours, deadlines, fees, or account instructions not present in the tools. Say when details are missing. Reply in the student's language when possible. Keep replies concise.",
         },
         *messages,
     ]

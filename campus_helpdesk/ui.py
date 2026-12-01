@@ -10,10 +10,10 @@ import streamlit as st
 API = os.getenv("CAMPUS_API_URL")
 EXAMPLES = (
     "When does the library close?",
-    "How do I apply for financial aid?",
+    "What scholarships does UMT offer?",
     "How do I connect to campus Wi-Fi?",
 )
-MODE = {"demo": "Handbook demo", "model": "LLM + campus tools"}
+MODE = {"demo": "UMT source lookup", "model": "LLM + campus tools"}
 
 async def request_chat(messages):
     if API:
@@ -41,7 +41,7 @@ st.html(f"<style>{stylesheet}</style>")
 
 with st.sidebar:
     st.header("Conversation")
-    st.caption("Demo data from a fictional campus handbook.")
+    st.caption("Independent student project using public UMT sources.")
     if st.button("New conversation", use_container_width=True):
         st.session_state.messages = []
         st.rerun()
@@ -50,7 +50,7 @@ with st.sidebar:
 st.html("""
 <header class="campus-hero">
     <h1>Campus Helpdesk</h1>
-    <p>Find library hours, financial aid guidance, Wi-Fi help, and other student services.</p>
+    <p>Find library contacts, scholarships, admissions guidance, and student services for UMT Lahore.</p>
 </header>
 """)
 selected = None
