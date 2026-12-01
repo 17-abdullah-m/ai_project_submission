@@ -52,14 +52,20 @@ async def demo_reply(client: Client, messages: list[dict], trace: list) -> str:
         data = await call_tool(client, "list_campus_topics", {}, trace)
         return "I can help with " + ", ".join(data["topics"]) + ". What would you like to know?"
     data = await call_tool(client, "lookup_campus", {"query": question}, trace)
-    if not data["guides"] and len(messages) > 1:
+    needs_context = not data["guides"] or normalized in {
+        "deadline", "what is the deadline", "what's the deadline", "last date",
+        "apply deadline", "and the deadline",
+    }
+    if needs_context and len(messages) > 1:
         previous = next((item["content"] for item in reversed(messages[:-1]) if item["role"] == "user"), "")
         if previous:
-            data = await call_tool(client, "lookup_campus", {"query": previous + " " + question}, trace)
+            contextual = await call_tool(client, "lookup_campus", {"query": previous + " " + question}, trace)
+            if contextual["guides"]:
+                data = contextual
     if not data["guides"]:
         return "I couldn't find that in the UMT Lahore guides. Try a question about library contacts, scholarships, admissions, Wi-Fi, or transcripts."
     return "\n\n".join(
-        f'**{guide["title"]}** · {guide["id"]}\n\n{guide["answer"]}\n\n[Official UMT source]({guide["source_url"]})'
+        f'**{guide["title"]}** · {guide["id"]}\n\n{guide["answer"]}\n\n[Official UMT source]({guide["source_url"]}) · Last checked {guide["checked_on"]}'
         for guide in data["guides"]
     )
 
@@ -68,7 +74,7 @@ async def model_reply(client: Client, messages: list[dict], trace: list, api_key
     conversation = [
         {
             "role": "system",
-            "content": "You are Campus Helpdesk for UMT Lahore, an independent student project. Use a campus tool before answering campus questions. Cite guide IDs and official source URLs from tool results. Do not invent or infer current hours, deadlines, fees, or account instructions not present in the tools. Say when details are missing. Reply in the student's language when possible. Keep replies concise.",
+            "content": "You are Campus Helpdesk for UMT Lahore, an independent student project. Use a campus tool before answering campus questions. Cite guide IDs, official source URLs, and checked_on dates from tool results. Do not invent or infer current hours, deadlines, fees, or account instructions not present in the tools. Say when details are missing. Reply in the student's language when possible. Keep replies concise.",
         },
         *messages,
     ]

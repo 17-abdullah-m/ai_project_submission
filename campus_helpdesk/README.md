@@ -54,3 +54,32 @@ Create a Python Web Service from the repository. Use these commands from its roo
 - Optional HTTP health check `/_stcore/health`
 
 For a standalone ZIP extracted directly as the project, use `python -m pip install -r requirements.txt` and `python launch.py` from the extracted project directory.
+
+## Keep the UMT information current
+
+Before each admissions intake, review the official links in `campus_tools.py`.
+Update the affected summary and its `checked_on` date after verifying the page.
+Use the admissions contact when the current intake deadline or fee is unclear.
+After each update, ask the affected questions in the live app and open their
+source links. The date shown in a reply is the source review date.
+
+## Student pilot
+
+Ask three to five UMT students or applicants to use the live app. Ask them to
+think aloud and try one question of their own after these tasks.
+
+| Task | What counts as success |
+|---|---|
+| Find out how to apply for BS Computer Science | Student opens the official eligibility page and reaches the application portal |
+| Find the current intake deadline | Student finds the admissions contact to confirm the date |
+| Check scholarship options | Student opens the scholarship page or reaches the official calculator |
+
+Record one row per task. Use participant IDs such as P01 and leave personal
+details out of the notes.
+
+| Participant ID | Task or question | Completed unaided? | Where they got stuck or what was missing |
+|---|---|---|---|
+| | | | |
+
+Review failures, update the relevant guide or interface, and repeat the affected
+task. This table is a template for collecting results during the pilot.

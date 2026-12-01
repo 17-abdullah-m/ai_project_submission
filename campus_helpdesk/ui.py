@@ -11,7 +11,7 @@ API = os.getenv("CAMPUS_API_URL")
 EXAMPLES = (
     "When does the library close?",
     "What scholarships does UMT offer?",
-    "How do I connect to campus Wi-Fi?",
+    "How do I apply for BS Computer Science?",
 )
 MODE = {"demo": "UMT source lookup", "model": "LLM + campus tools"}
 
