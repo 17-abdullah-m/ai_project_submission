@@ -2,6 +2,8 @@ Project Title: AI Email Assistant, Automated Outreach System & Client Portal Saa
 
 [Campus Helpdesk Chatbot (Live on Streamlit)](https://17-abdullah-m-ai-project-submission-campus-helpdeskui-5grsg9.streamlit.app/) · [Setup and demo guide](campus_helpdesk/README.md)
 
+Ask about BS Computer Science admissions or scholarships and see official UMT Lahore sources and FastMCP tool activity.
+
 Overview:
 This submission brings together three complementary solutions: a modular Python AI email assistant, an n8n-powered outreach automation workflow, and a client portal SaaS web application. Together, they cover context-aware email creation, automated outreach, and a web-based client portal experience.
 
