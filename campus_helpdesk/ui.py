@@ -1,6 +1,7 @@
 """Streamlit chat interface for Campus Helpdesk."""
 
 import asyncio
+from base64 import b64encode
 import os
 from pathlib import Path
 
@@ -34,9 +35,11 @@ async def request_chat(messages):
     return response.json()
 
 
-st.set_page_config(page_title="Campus Helpdesk", page_icon="🎓")
+assets = Path(__file__).resolve().parent
+logo = assets / "umt-logo.png"
+st.set_page_config(page_title="UMT Lahore Campus Helpdesk", page_icon=str(logo))
 st.session_state.setdefault("messages", [])
-stylesheet = Path(__file__).with_name("interface.css").read_text(encoding="utf-8")
+stylesheet = (assets / "interface.css").read_text(encoding="utf-8")
 st.html(f"<style>{stylesheet}</style>")
 
 with st.sidebar:
@@ -47,10 +50,14 @@ with st.sidebar:
         st.rerun()
     show_tools = st.toggle("Show tool activity", value=True)
 
-st.html("""
+logo_data = b64encode(logo.read_bytes()).decode("ascii")
+st.html(f"""
 <header class="campus-hero">
-    <h1>Campus Helpdesk</h1>
-    <p>Find library contacts, scholarships, admissions guidance, and student services for UMT Lahore.</p>
+    <img class="campus-logo" src="data:image/png;base64,{logo_data}" alt="UMT logo" width="180" height="170">
+    <div>
+        <h1>Campus Helpdesk</h1>
+        <p>Find library contacts, scholarships, admissions guidance, and student services for UMT Lahore.</p>
+    </div>
 </header>
 """)
 selected = None

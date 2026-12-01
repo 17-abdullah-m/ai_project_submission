@@ -2,7 +2,7 @@
 
 [Open the live chatbot](https://17-abdullah-m-ai-project-submission-campus-helpdeskui-5grsg9.streamlit.app/)
 
-An independent student project that helps UMT Lahore students and applicants find official information about admissions, scholarships, library contacts, and student services. Lookup replies show the UMT source and the date it was checked.
+An independent student project that helps UMT Lahore students and applicants find official information about admissions, scholarships, library contacts, and student services. Lookup replies show the UMT source and the date it was checked. The interface uses the [UMT logo from the university website](https://www.umt.edu.pk/images/umt-logo.png).
 
 **How it works** — Streamlit sends the question to FastAPI `/chat`. The Python agent selects a FastMCP tool and formats what it returns. The live **UMT source lookup** mode uses rules and curated UMT sources. Optional OpenAI mode requires a working `OPENAI_API_KEY` in Streamlit Secrets.
 
