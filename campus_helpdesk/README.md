@@ -12,6 +12,12 @@ An independent student project that helps UMT Lahore students and applicants fin
 2. Ask **What scholarships does UMT offer?** Open the UMT scholarship calculator.
 3. Expand **FastMCP tool activity** to see the `lookup_campus` arguments and result.
 
+## Screenshots
+
+![UMT Campus Helpdesk home screen and starter questions](screenshots/home.png)
+
+![Library reply with an official UMT source, last-checked date, and FastMCP tool activity](screenshots/library-lookup.png)
+
 ## Run locally
 
 From `campus_helpdesk` with Python 3.12 or 3.14:
